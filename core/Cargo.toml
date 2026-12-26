@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 Leven OS contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+[package]
+name = "leven-tasks-core"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+cxx = "1"
+rustix = { version = "1", features = ["process", "event", "param"] }
+libc = "0.2"
+unicode-normalization = "0.1"
+
+[build-dependencies]
+cxx-build = "1"
+
+[profile.release]
+debug = 1
+
+[workspace]
