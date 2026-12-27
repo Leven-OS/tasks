@@ -439,3 +439,22 @@ fn denied_targets() {
     std::thread::sleep(Duration::from_millis(100));
     assert!(d.is_alive());
 }
+#[test]
+fn process_icons_and_pressure() {
+    let s = World::fresh();
+    fs::write(s.0.join("proc/pressure/memory"), "some avg10=12.50 avg60=5.00 avg300=1.00 total=100\n").unwrap();
+    fs::write(s.0.join("proc/pressure/io"), "some avg10=7.25 avg60=2.00 avg300=1.00 total=50\n").unwrap();
+    s.process(P { pid: 10, comm: "kate", exe: "/usr/bin/kate", ..P::default() });
+    s.process(P { pid: 11, comm: "kwin_wayland", exe: "/usr/bin/kwin_wayland", ..P::default() });
+    let m = s.machine();
+    m.measure_at(0.0);
+    let perf = m.performance();
+    near(perf.memory_waiting, 12.5);
+    near(perf.disk_waiting, 7.25);
+    let procs = m.processes(BasedOn::Pid, false, "", false, "");
+    let kate = procs.iter().find(|p| p.pid == 10).unwrap();
+    let kwin = procs.iter().find(|p| p.pid == 11).unwrap();
+    assert_eq!(kate.icon, "kate");
+    assert!(kwin.is_protected);
+    assert!(kwin.icon.is_empty());
+}

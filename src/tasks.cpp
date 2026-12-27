@@ -37,6 +37,8 @@ Jobs::Jobs(QObject *parent)
     for (int i = 0; i < 2; ++i) {
         const QString k = i ? u"processes-"_s : u"app-"_s;
         m_basedOn[i] = m_options.value(k + u"based_on"_s, int(core::BasedOn::Processor)).toInt();
+        if (i == 0 && m_basedOn[i] == int(core::BasedOn::Disk))
+            m_basedOn[i] = int(core::BasedOn::Processor);
         m_descending[i] = m_options.value(k + u"descending"_s, true).toBool();
     }
     m_thread.setMaxThreadCount(1);
@@ -103,7 +105,8 @@ void Jobs::take_over()
         {u"totalSwap"_s, double(v.total_swap)}, {u"takenSwap"_s, double(v.total_swap - v.free_swap)},
         {u"reading"_s, v.reading}, {u"write"_s, v.write}, {u"disk"_s, text(v.disk)}, {u"diskUtilization"_s, v.disk_utilization},
         {u"receiving"_s, v.receiving}, {u"sending"_s, v.sending}, {u"network"_s, text(v.network)},
-        {u"gpu"_s, v.gpu}, {u"gpuMemory"_s, double(v.gpu_memory)}, {u"totalGpuMemory"_s, double(v.total_gpu_memory)}};
+        {u"gpu"_s, v.gpu}, {u"gpuMemory"_s, double(v.gpu_memory)}, {u"totalGpuMemory"_s, double(v.total_gpu_memory)},
+        {u"memoryWaiting"_s, v.memory_waiting}, {u"diskWaiting"_s, v.disk_waiting}};
     // The first measurement has no difference, not for the graph
     if (m_measured > 1) {
         add(m_hCpu, v.cpu);
@@ -130,12 +133,12 @@ void Jobs::fillList()
     QList<List::Entry> newer;
     if (m_page == 0) {
         for (const auto &a : m_machine->app(sorting(m_basedOn[0]), m_descending[0], Utf8(m_searchedText)))
-            newer.append({u"a:"_s + text(a.id), {{u"label"_s, text(a.label)}, {u"icon"_s, text(a.icon)}, {u"system"_s, a.id.empty()},
+            newer.append({u"a:"_s + text(a.id), {{u"id"_s, text(a.id)}, {u"label"_s, text(a.label)}, {u"icon"_s, text(a.icon)}, {u"system"_s, a.id.empty()},
                 {u"cpu"_s, percent(a.cpu)}, {u"memory"_s, extent(double(a.memory))}, {u"disk"_s, a.disk < 0 ? u"—"_s : speed(a.disk)},
                 {u"process_count"_s, int(a.process_count)}, {u"ja"_s, a.ja}}});
     } else {
-        for (const auto &p : m_machine->processes(sorting(m_basedOn[1]), m_descending[1], Utf8(m_searchedText), m_tree, rust::Str()))
-            newer.append({processKey(p), {{u"label"_s, text(p.name)}, {u"pid"_s, int(p.pid)}, {u"user_time"_s, text(p.user_time)},
+        for (const auto &p : m_machine->processes(sorting(m_basedOn[1]), m_descending[1], Utf8(m_searchedText), m_tree, Utf8(m_filterApp)))
+            newer.append({processKey(p), {{u"label"_s, text(p.name)}, {u"icon"_s, text(p.icon)}, {u"pid"_s, int(p.pid)}, {u"user_time"_s, text(p.user_time)},
                 {u"command"_s, text(p.command)}, {u"cpu"_s, percent(p.cpu)}, {u"memory"_s, extent(double(p.memory))},
                 {u"level"_s, int(p.level)}, {u"kids"_s, p.kids}, {u"collapsed"_s, p.collapsed}, {u"system"_s, p.is_protected}, {u"mine"_s, p.mine}, {u"ja"_s, p.ja}}});
     }
@@ -184,6 +187,11 @@ void Jobs::setPage(int s)
     m_options.setValue(u"page"_s, s);
     m_chosenOne.clear();
     m_searchedText.clear();
+    if (s != 2 && !m_filterApp.isEmpty()) {
+        m_filterApp.clear();
+        m_filterAppLabel.clear();
+        Q_EMIT filterAppChanged();
+    }
     Q_EMIT searchChanged();
     Q_EMIT pageChanged();
     Q_EMIT sortingChanged();
@@ -191,6 +199,32 @@ void Jobs::setPage(int s)
     restoreSelection();
     Q_EMIT selectionChanged();
     measure();
+}
+
+void Jobs::showAppProcesses(const QString &appId, const QString &label)
+{
+    if (appId.isEmpty())
+        return;
+    m_filterApp = appId;
+    m_filterAppLabel = label;
+    Q_EMIT filterAppChanged();
+    if (m_page != 2) {
+        setPage(2);
+    } else {
+        fillList();
+        restoreSelection();
+    }
+}
+
+void Jobs::clearAppFilter()
+{
+    if (m_filterApp.isEmpty())
+        return;
+    m_filterApp.clear();
+    m_filterAppLabel.clear();
+    Q_EMIT filterAppChanged();
+    fillList();
+    restoreSelection();
 }
 
 void Jobs::search(const QString &t)

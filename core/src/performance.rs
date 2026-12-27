@@ -148,6 +148,8 @@ impl Measurement {
         }
         self.memory_waiting = pressure(&self.text("pressure/memory"));
         self.disk_waiting = pressure(&self.text("pressure/io"));
+        v.memory_waiting = self.memory_waiting;
+        v.disk_waiting = self.disk_waiting;
         self.performance = v;
     }
 }

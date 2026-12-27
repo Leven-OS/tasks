@@ -104,7 +104,9 @@ impl Machine {
         let searched_text = reading::key(searched_text.trim());
         let ja = std::process::id() as i32;
         let make_one = |p: &processes::Process| Process {
-            pid: p.pid, start: p.start, name: p.name.to_string(), user_time: p.user_time.to_string(), command: p.command.to_string(), cpu: p.cpu, memory: p.memory, disk: p.disk.unwrap_or(-1.0),
+            pid: p.pid, start: p.start, name: p.name.to_string(),
+            icon: p.app.as_deref().and_then(|id| v.text_lookup.by_id(id)).map(|z| z.icon.clone()).unwrap_or_default(),
+            user_time: p.user_time.to_string(), command: p.command.to_string(), cpu: p.cpu, memory: p.memory, disk: p.disk.unwrap_or(-1.0),
             level: 0, kids: false, collapsed: false, is_protected: p.is_protected, mine: p.uid == v.processes.ja, ja: p.pid == ja,
         };
         let sort = |a: &processes::Process, b: &processes::Process, ra: [f64; 3], rb: [f64; 3]| {
