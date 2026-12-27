@@ -36,7 +36,7 @@ AppWindow {
         dialog.number = -1
         dialog.headline = qsTr("End “%1”?").arg(label)
         dialog.text = qsTr("It will be asked to close. Save your unfinished work in it first.")
-        dialog.onCancel = () => {}
+        dialog.cancelAction = () => {}
         dialog.buttonList = [
             { text: qsTr("Cancel"), action: () => {} },
             { text: qsTr("End task"), main: true, action: () => Jobs.terminate(key, label) }]
@@ -48,7 +48,7 @@ AppWindow {
         dialog.number = z.number
         dialog.headline = qsTr("“%1” is not responding").arg(z.label)
         dialog.text = qsTr("You can wait a little longer, or force it to close. Anything you have not saved in it will be lost.")
-        dialog.onCancel = () => Jobs.wait_for(z.number)
+        dialog.cancelAction = () => Jobs.wait_for(z.number)
         dialog.buttonList = [
             { text: qsTr("Wait"), action: () => Jobs.wait_for(z.number) },
             { text: qsTr("Force quit"), destructive: true, action: () => Jobs.by_force(z.number) }]
@@ -198,10 +198,10 @@ AppWindow {
     }
     Dialog {
         id: dialog
-        property var onCancel: () => {}
+        property var cancelAction: () => {}
         property int number: -1
         onClosed: Qt.callLater(() => { window.takeFocus(); window.followingStuck() })
-        onCancelled: onCancel()
+        onCancelled: cancelAction()
         onVisibleChanged: if (visible) Jobs.logDisplay("dialog " + headline)
     }
 }
