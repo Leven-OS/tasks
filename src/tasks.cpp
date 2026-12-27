@@ -207,6 +207,7 @@ void Jobs::showAppProcesses(const QString &appId, const QString &label)
         return;
     m_filterApp = appId;
     m_filterAppLabel = label;
+    qCDebug(record).noquote() << "filterApp" << appId;
     Q_EMIT filterAppChanged();
     if (m_page != 2) {
         setPage(2);
@@ -222,6 +223,7 @@ void Jobs::clearAppFilter()
         return;
     m_filterApp.clear();
     m_filterAppLabel.clear();
+    qCDebug(record).noquote() << "filterApp clear";
     Q_EMIT filterAppChanged();
     fillList();
     restoreSelection();

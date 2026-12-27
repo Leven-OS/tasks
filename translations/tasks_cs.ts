@@ -181,10 +181,6 @@
       <translation>%1, seřazeno od nejmenšího</translation>
     </message>
     <message>
-      <source>Measuring…</source>
-      <translation>Měřím…</translation>
-    </message>
-    <message>
       <source>“%1” is keeping the processor busy</source>
       <translation>„%1“ silně vytěžuje procesor</translation>
     </message>
@@ -213,10 +209,6 @@
       <translation>Disk má hodně práce</translation>
     </message>
     <message>
-      <source>Everything is running smoothly</source>
-      <translation>Všechno běží plynule</translation>
-    </message>
-    <message>
       <source>Closing it will help.</source>
       <translation>Její ukončení počítač zrychlí.</translation>
     </message>
@@ -239,10 +231,6 @@
     <message>
       <source>Wait a moment.</source>
       <translation>Chvíli počkejte.</translation>
-    </message>
-    <message>
-      <source>Nothing is slowing the computer down right now.</source>
-      <translation>Počítač teď nic nebrzdí.</translation>
     </message>
     <message>
       <source>Show it</source>
@@ -392,28 +380,16 @@
       </translation>
     </message>
     <message>
-      <source>%1 of %2 used</source>
-      <translation>využito %1 z %2</translation>
-    </message>
-    <message>
-      <source>swapped to disk %1 of %2</source>
-      <translation>odloženo na disk %1 z %2</translation>
-    </message>
-    <message>
-      <source>Reading %1 · writing %2 · busy %3 of the time</source>
-      <translation>Čtení %1 · zápis %2 · vytížení %3 času</translation>
-    </message>
-    <message>
-      <source>Downloading %1 (solid line) · uploading %2 (dashed)</source>
-      <translation>Stahování %1 (plná čára) · odesílání %2 (čárkovaně)</translation>
+      <source>Solid line: downloading · dashed: uploading</source>
+      <translation>Plná čára: stahování · čárkovaně: odesílání</translation>
     </message>
     <message>
       <source>No network device found.</source>
       <translation>Žádné síťové zařízení.</translation>
     </message>
     <message>
-      <source>Graphics memory %1 of %2</source>
-      <translation>Grafická paměť %1 z %2</translation>
+      <source>Last minute</source>
+      <translation>Poslední minuta</translation>
     </message>
     <message>
       <source>Hide individual cores</source>

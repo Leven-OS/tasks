@@ -26,6 +26,7 @@ AppWindow {
     Component.onCompleted: { Jobs.track(window); table.takeFocus() }
     Timer { id: willVanish; interval: 4000; onTriggered: window.messageText = "" }
     onCanInspectChanged: if (!canInspect) detailOpen = false
+    onDetailOpenChanged: Jobs.logDisplay(detailOpen ? "details open" : "details closed")
 
     function takeFocus() { if (Jobs.page === 1) performance.forceActiveFocus(); else table.takeFocus() }
     function go(page) { menu.closeUp(); error = ""; detailOpen = false; Jobs.page = page; searching.text = ""; Qt.callLater(takeFocus) }
@@ -130,11 +131,10 @@ AppWindow {
                     visible: Jobs.page !== 1
                     width: endLabel.width + 2 * Tokens.space4; height: Tokens.sizeControl
                     enabled: window.canTerminate; opacity: enabled ? 1 : 0.4
-                    main: enabled
                     backdrop: Tokens.is_active
                     hintLabel: qsTr("End task")
                     onTapped: window.ask()
-                    TextLabel { id: endLabel; anchors.centerIn: parent; text: qsTr("End task"); color: parent.enabled ? Tokens.onFill : Tokens.text }
+                    TextLabel { id: endLabel; anchors.centerIn: parent; text: qsTr("End task") }
                 }
             }
         }

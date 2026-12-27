@@ -63,12 +63,11 @@ FocusScope {
 
     Item {
         id: summaryWrap
-        visible: !table.processes
-        width: parent.width; height: visible ? summaryCard.height + 2 * Tokens.space3 : 0
         readonly property var r: Jobs.series
         readonly property bool problem: Jobs.measured && !!r.problem
+        visible: !table.processes && problem
+        width: parent.width; height: visible ? summaryCard.height + 2 * Tokens.space3 : 0
         readonly property string headline: {
-            if (!Jobs.measured) return qsTr("Measuring…")
             const v = r.system ? "" : r.culprit
             switch (r.problem) {
             case "processor": return v ? qsTr("“%1” is keeping the processor busy").arg(v) : qsTr("The processor is fully busy")
@@ -76,10 +75,9 @@ FocusScope {
             case "memory": return v ? qsTr("Memory is almost full — “%1” takes the most").arg(v) : qsTr("Memory is almost full")
             case "disk": return v ? qsTr("“%1” is keeping the disk busy").arg(v) : qsTr("The disk is very busy")
             }
-            return qsTr("Everything is running smoothly")
+            return ""
         }
         readonly property string detail: {
-            if (!Jobs.measured) return ""
             const v = r.system ? "" : r.culprit
             switch (r.problem) {
             case "processor": return v ? qsTr("Closing it will help.") : r.system ? qsTr("Mostly because of the system itself.") : ""
@@ -87,13 +85,13 @@ FocusScope {
             case "memory": return qsTr("Close what you do not need.")
             case "disk": return v ? qsTr("It is reading or writing a lot and the disk cannot keep up.") : qsTr("Wait a moment.")
             }
-            return qsTr("Nothing is slowing the computer down right now.")
+            return ""
         }
         StatusCard {
             id: summaryCard
             x: Tokens.space4; y: Tokens.space3; width: parent.width - 2 * Tokens.space4
-            character: summaryWrap.problem ? "warnings" : "checkmark"
-            isGreen: !summaryWrap.problem
+            character: "warnings"
+            isGreen: false
             headline: summaryWrap.headline
             text: summaryWrap.detail
             PushButton {
@@ -285,11 +283,10 @@ FocusScope {
                 PushButton {
                     width: endAppLabel.width + 2 * Tokens.space4; height: Tokens.sizeControl
                     enabled: window.canTerminate; opacity: enabled ? 1 : 0.4
-                    main: enabled
                     backdrop: Tokens.is_active
                     hintLabel: qsTr("End task")
                     onTapped: table.eraseAfter()
-                    TextLabel { id: endAppLabel; anchors.centerIn: parent; text: qsTr("End task"); color: parent.enabled ? Tokens.onFill : Tokens.text }
+                    TextLabel { id: endAppLabel; anchors.centerIn: parent; text: qsTr("End task") }
                 }
             }
         }

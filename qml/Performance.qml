@@ -15,6 +15,7 @@ Rectangle {
     property bool showCores: false
 
     onGpuChanged: if (!gpu && selected === "gpu") selected = "cpu"
+    onShowCoresChanged: Jobs.logDisplay(showCores ? "cores shown" : "cores hidden")
 
     Keys.onPressed: u => {
         const o = u.key === Qt.Key_Down ? 48 : u.key === Qt.Key_Up ? -48 : u.key === Qt.Key_PageDown ? height - 48 : u.key === Qt.Key_PageUp ? 48 - height : 0
@@ -169,16 +170,9 @@ Rectangle {
                             anchors { left: parent.left; leftMargin: Tokens.space4; right: coresToggle.visible ? coresToggle.left : parent.right; rightMargin: Tokens.space3; verticalCenter: parent.verticalCenter }
                             styleName: "male"; color: Tokens.text2; wrapMode: Text.Wrap; font.features: ({ "tnum": 1 })
                             text: {
-                                if (page.selected === "cpu")
-                                    return [page.v.model, page.v.mhz ? qsTr("%1 GHz").arg((page.v.mhz / 1000).toLocaleString(Qt.locale(), "f", 1)) : "", qsTr("%n core(s)", "", (page.v.kernels || []).length)].filter(t => t).join(" · ")
-                                if (page.selected === "mem")
-                                    return qsTr("%1 of %2 used").arg(Jobs.extent(page.v.takenMemory || 0)).arg(Jobs.extent(page.v.totalMemory || 0))
-                                        + (page.v.totalSwap > 0 ? " · " + qsTr("swapped to disk %1 of %2").arg(Jobs.extent(page.v.takenSwap)).arg(Jobs.extent(page.v.totalSwap)) : "")
-                                if (page.selected === "disk")
-                                    return qsTr("Reading %1 · writing %2 · busy %3 of the time").arg(Jobs.speed(page.v.reading || 0)).arg(Jobs.speed(page.v.write || 0)).arg(Jobs.percent(page.v.diskUtilization || 0))
                                 if (page.selected === "net")
-                                    return page.v.network ? qsTr("Downloading %1 (solid line) · uploading %2 (dashed)").arg(Jobs.speed(page.v.receiving)).arg(Jobs.speed(page.v.sending)) : qsTr("No network device found.")
-                                return page.v.totalGpuMemory > 0 ? qsTr("Graphics memory %1 of %2").arg(Jobs.extent(page.v.gpuMemory)).arg(Jobs.extent(page.v.totalGpuMemory)) : ""
+                                    return page.v.network ? qsTr("Solid line: downloading · dashed: uploading") : qsTr("No network device found.")
+                                return qsTr("Last minute")
                             }
                         }
                         PushButton {
