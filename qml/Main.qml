@@ -7,7 +7,7 @@ import TasksApp.Core
 AppWindow {
     id: window
     title: qsTr("Task Manager")
-    defaults: Qt.size(1000, 620)
+    defaults: Qt.size(1040, 640)
     minimumWidth: 640; minimumHeight: 420
     visible: true
     sidebar: narrow ? 0 : Tokens.sizeSidebarWidth
@@ -17,15 +17,19 @@ AppWindow {
     readonly property bool chosenCount: Jobs.chosenRow >= 0
     // Only non-system, not this manager and not foreign ones can be ended
     readonly property bool canTerminate: chosenCount && Jobs.page !== 1 && !v.system && !v.ja && v.mine !== false
+    readonly property bool canInspect: chosenCount && Jobs.page === 0 && !v.system
+    property bool detailOpen: false
     property string messageText
     property string error
     property var stuck: []
 
     Component.onCompleted: { Jobs.track(window); table.takeFocus() }
     Timer { id: willVanish; interval: 4000; onTriggered: window.messageText = "" }
+    onCanInspectChanged: if (!canInspect) detailOpen = false
+    onDetailOpenChanged: Jobs.logDisplay(detailOpen ? "details open" : "details closed")
 
     function takeFocus() { if (Jobs.page === 1) performance.forceActiveFocus(); else table.takeFocus() }
-    function go(page) { menu.closeUp(); error = ""; Jobs.page = page; searching.text = ""; Qt.callLater(takeFocus) }
+    function go(page) { menu.closeUp(); error = ""; detailOpen = false; Jobs.page = page; searching.text = ""; Qt.callLater(takeFocus) }
     function ask() {
         if (!canTerminate || dialog.visible) return
         const key = Jobs.chosenOne, label = v.label
@@ -53,6 +57,11 @@ AppWindow {
     function rowOffer(element, x, y) {
         const key = Jobs.chosenOne
         const entries = []
+        if (Jobs.page === 0 && canInspect) {
+            entries.push({ text: detailOpen ? qsTr("Hide details") : qsTr("Show details"), action: () => { detailOpen = !detailOpen } })
+            if (v.id)
+                entries.push({ text: qsTr("Show processes of this app"), action: () => { detailOpen = false; Jobs.showAppProcesses(v.id, v.label); Qt.callLater(takeFocus) } })
+        }
         if (Jobs.page === 2 && v.kids)
             entries.push({ text: v.collapsed ? qsTr("Show child processes") : qsTr("Hide child processes"), action: () => Jobs.toggle(key) })
         entries.push({ text: qsTr("End task…"), hotkey: "Del", is_off: !canTerminate, separated: entries.length > 0, action: () => ask() })
@@ -63,9 +72,9 @@ AppWindow {
         target: Jobs
         function onNotResponding(number, label) { window.stuck.push({ number: number, label: label }); window.followingStuck() }
         function onTerminated(number, label) {
-            // It ended by itself: drop its prompt, pending ones too
             window.stuck = window.stuck.filter(z => z.number !== number)
             if (dialog.visible && dialog.number === number) dialog.closeUp()
+            window.detailOpen = false
             window.messageText = qsTr("“%1” was closed.").arg(label); willVanish.restart()
         }
         function onUnavailable(label) { window.error = qsTr("“%1” could not be ended. It belongs to the system or to another user.").arg(label) }
@@ -95,23 +104,28 @@ AppWindow {
                 Field {
                     id: searching
                     visible: Jobs.page !== 1
-                    width: window.narrow ? 176 : 240
+                    width: window.narrow ? 152 : 216
                     character: "searchField"; hint: qsTr("Search")
                     onTextChanged: Jobs.searched_text = text
                     onConfirmed: { if (!window.chosenCount) Jobs.offset(1); table.takeFocus() }
                     onCancelled: { text = ""; table.takeFocus() }
                     input.Keys.onDownPressed: { Jobs.offset(1); table.takeFocus() }
                 }
-                PushButton {
+                Switching {
                     visible: Jobs.page === 2
-                    width: treeLabel.width + 2 * Tokens.space3; height: Tokens.sizeControl
-                    chosen: Jobs.tree
-                    hintLabel: Jobs.tree ? qsTr("Show as a plain list") : qsTr("Show which process started which")
-                    tooltip: true
-                    Accessible.role: Accessible.CheckBox
-                    Accessible.checked: Jobs.tree
-                    onTapped: { Jobs.tree = !Jobs.tree; table.takeFocus() }
-                    TextLabel { id: treeLabel; anchors.centerIn: parent; text: qsTr("Tree"); color: Tokens.text }
+                    options: [["list", qsTr("List")], ["tree", qsTr("Tree")]]
+                    value: Jobs.tree ? "tree" : "list"
+                    onChosenCount: v => { Jobs.tree = (v === "tree"); table.takeFocus() }
+                }
+                PushButton {
+                    visible: Jobs.page === 0
+                    width: detailLabel.width + 2 * Tokens.space3; height: Tokens.sizeControl
+                    enabled: window.canInspect; opacity: enabled ? 1 : 0.4
+                    chosen: window.detailOpen; quiet: true
+                    backdrop: Tokens.is_active
+                    hintLabel: qsTr("Details")
+                    onTapped: { window.detailOpen = !window.detailOpen; table.takeFocus() }
+                    TextLabel { id: detailLabel; anchors.centerIn: parent; text: qsTr("Details") }
                 }
                 PushButton {
                     visible: Jobs.page !== 1
@@ -135,10 +149,14 @@ AppWindow {
             visible: Jobs.page !== 1
             anchors { left: sidebar.right; right: parent.right; top: toolRow.bottom; bottom: status.top }
             window: window
+            detailOpen: window.detailOpen
             keepShown: menu.visible || dialog.visible
             onEraseAfter: window.ask()
             onMenu: (element, x, y) => window.rowOffer(element, x, y)
             onCancelSearch: { searching.text = ""; table.takeFocus() }
+            onToggleDetails: if (window.canInspect) window.detailOpen = !window.detailOpen
+            onCloseDetails: { window.detailOpen = false; table.takeFocus() }
+            onShowAppProcesses: (appId, label) => { window.detailOpen = false; Jobs.showAppProcesses(appId, label); Qt.callLater(window.takeFocus) }
         }
         Performance {
             id: performance
@@ -167,14 +185,13 @@ AppWindow {
                     if (window.v.system) return qsTr("Part of the system. The desktop would stop working without it, so it cannot be ended.")
                     if (window.v.ja) return qsTr("This is Task Manager itself.")
                     if (window.v.mine === false) return qsTr("Belongs to another user, so it cannot be ended.")
-                    // The column cuts the command, here most of it shows
                     if (Jobs.page === 2 && window.v.command) return window.v.command
                 }
                 if (Jobs.page === 0) return qsTr("%n item(s)", "", Jobs.app.count)
                 if (Jobs.page === 2) return qsTr("%n process(es)", "", Jobs.processes.count)
                 return qsTr("Last minute")
             }
-            toRight: !Jobs.measured || (Jobs.page !== 1 && window.chosenCount && (window.v.system || window.v.ja || window.v.mine === false)) ? ""
+            toRight: !Jobs.measured || window.narrow || (Jobs.page !== 1 && window.chosenCount && (window.v.system || window.v.ja || window.v.mine === false)) ? ""
                 : qsTr("Processor %1 · Memory %2 of %3").arg(Jobs.percent(Jobs.performance.cpu)).arg(Jobs.extent(Jobs.performance.takenMemory)).arg(Jobs.extent(Jobs.performance.totalMemory))
         }
         PopupMenu { id: menu; onVisibleChanged: if (!visible) Qt.callLater(window.takeFocus) }

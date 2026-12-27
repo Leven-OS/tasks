@@ -19,6 +19,8 @@ class Jobs : public QObject
     Q_PROPERTY(List *processes READ processes CONSTANT)
     Q_PROPERTY(int page READ page WRITE setPage NOTIFY pageChanged)
     Q_PROPERTY(QString searched_text READ searched_text WRITE search NOTIFY searchChanged)
+    Q_PROPERTY(QString filterApp READ filterApp NOTIFY filterAppChanged)
+    Q_PROPERTY(QString filterAppLabel READ filterAppLabel NOTIFY filterAppChanged)
     Q_PROPERTY(bool tree READ tree WRITE setTree NOTIFY sortingChanged)
     Q_PROPERTY(int based_on READ based_on NOTIFY sortingChanged)
     Q_PROPERTY(bool descending READ descending NOTIFY sortingChanged)
@@ -39,6 +41,8 @@ public:
     List *processes() { return &m_processes; }
     int page() const { return m_page; }
     QString searched_text() const { return m_searchedText; }
+    QString filterApp() const { return m_filterApp; }
+    QString filterAppLabel() const { return m_filterAppLabel; }
     bool tree() const { return m_tree; }
     int based_on() const { return m_basedOn[m_page == 2]; }
     bool descending() const { return m_descending[m_page == 2]; }
@@ -55,6 +59,8 @@ public:
     void setTree(bool yes);
     void setHold(bool yes);
     Q_INVOKABLE void selection(const QString &key);
+    Q_INVOKABLE void showAppProcesses(const QString &appId, const QString &label);
+    Q_INVOKABLE void clearAppFilter();
 
     Q_INVOKABLE void track(QWindow *window);
     Q_INVOKABLE void sort(int column);
@@ -73,6 +79,7 @@ public:
 Q_SIGNALS:
     void pageChanged();
     void searchChanged();
+    void filterAppChanged();
     void sortingChanged();
     void holdChanged();
     void selectionChanged();
@@ -101,7 +108,7 @@ private:
     std::vector<End> m_lineEndings;
     QVariantMap m_performance, m_series, m_chosenData;
     QList<double> m_hCpu, m_hMemory, m_hDisk, m_hReceiving, m_hSending, m_hGpu;
-    QString m_searchedText, m_chosenOne;
+    QString m_searchedText, m_chosenOne, m_filterApp, m_filterAppLabel;
     int m_page = 0, m_chosenRow = -1, m_measured = 0, m_latestNumber = 0;
     int m_basedOn[2];
     bool m_descending[2];

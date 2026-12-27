@@ -42,6 +42,7 @@ pub(crate) mod most {
         pid: i32,
         start: u64,
         name: String,
+        icon: String,
         user_time: String,
         command: String,
         cpu: f64,
@@ -76,6 +77,8 @@ pub(crate) mod most {
         gpu: f64,
         gpu_memory: u64,
         total_gpu_memory: u64,
+        memory_waiting: f64,
+        disk_waiting: f64,
     }
     struct Series { problem: Problem, culprit: String, system: bool, value: f64 }
 

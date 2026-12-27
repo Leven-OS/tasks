@@ -9,6 +9,7 @@ Rectangle {
     property var values: []
     property var secondField: []
     property real ceiling: 1
+    property color lineColor: Tokens.accent
     readonly property int sampleCount: 41
     color: "transparent"
     clip: true
@@ -34,10 +35,10 @@ Rectangle {
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
             strokeColor: "transparent"
-            fillGradient: LinearGradient { x1: 0; y1: 0; x2: 0; y2: graph.height; GradientStop { position: 0; color: Qt.alpha(Tokens.accent, 0.34) } GradientStop { position: 1; color: Qt.alpha(Tokens.accent, 0) } }
+            fillGradient: LinearGradient { x1: 0; y1: 0; x2: 0; y2: graph.height; GradientStop { position: 0; color: Qt.alpha(graph.lineColor, 0.34) } GradientStop { position: 1; color: Qt.alpha(graph.lineColor, 0) } }
             PathPolyline { path: graph.pathLine(graph.values, true) }
         }
-        ShapePath { strokeColor: Tokens.accent; strokeWidth: 1.5; fillColor: "transparent"; joinStyle: ShapePath.RoundJoin; PathPolyline { path: graph.pathLine(graph.values, false) } }
+        ShapePath { strokeColor: graph.lineColor; strokeWidth: 1.5; fillColor: "transparent"; joinStyle: ShapePath.RoundJoin; PathPolyline { path: graph.pathLine(graph.values, false) } }
         ShapePath { strokeColor: Tokens.text2; strokeWidth: 1.5; fillColor: "transparent"; joinStyle: ShapePath.RoundJoin; strokeStyle: ShapePath.DashLine; dashPattern: [3, 3]; PathPolyline { path: graph.pathLine(graph.secondField, false) } }
     }
 }
