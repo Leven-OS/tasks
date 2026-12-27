@@ -487,18 +487,6 @@
       <source>Graphics memory</source>
       <translation>Grafická paměť</translation>
     </message>
-      <message>
-        <source>Save energy</source>
-        <translation>Šetřit energii</translation>
-    </message>
-    <message>
-        <source>Balanced</source>
-        <translation>Vyvážený</translation>
-    </message>
-    <message>
-        <source>Full power</source>
-        <translation>Plný výkon</translation>
-    </message>
     <message>
         <source>Power mode</source>
         <translation>Režim napájení</translation>

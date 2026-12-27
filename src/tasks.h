@@ -33,8 +33,6 @@ class Jobs : public QObject
     Q_PROPERTY(QVariantMap performance READ performance NOTIFY measuredChanged)
     Q_PROPERTY(QVariantMap history READ history NOTIFY measuredChanged)
     Q_PROPERTY(QVariantMap series READ series NOTIFY measuredChanged)
-    Q_PROPERTY(QString profile READ profile NOTIFY profileChanged)
-    Q_PROPERTY(QStringList profiles READ profiles NOTIFY profileChanged)
 public:
     explicit Jobs(QObject *parent = nullptr);
     ~Jobs() override;
@@ -56,9 +54,6 @@ public:
     QVariantMap performance() const { return m_performance; }
     QVariantMap history() const;
     QVariantMap series() const { return m_series; }
-    QString profile() const { return m_profile; }
-    QStringList profiles() const { return m_profiles; }
-    Q_INVOKABLE void setProfile(const QString &profile);
     void setPage(int s);
     void search(const QString &text);
     void setTree(bool yes);
@@ -89,14 +84,12 @@ Q_SIGNALS:
     void holdChanged();
     void selectionChanged();
     void measuredChanged();
-    void profileChanged();
     void beforeRefresh();
     void afterRefresh();
     void notResponding(int number, const QString &label);
     void terminated(int number, const QString &label);
     void unavailable(const QString &label);
 private Q_SLOTS:
-    void loadProfile();
 private:
     struct End { int number; rust::Box<core::Termination> u; QString label; bool reported; };
     void tick();
@@ -116,8 +109,6 @@ private:
     std::vector<End> m_lineEndings;
     QVariantMap m_performance, m_series, m_chosenData;
     QList<double> m_hCpu, m_hMemory, m_hDisk, m_hReceiving, m_hSending, m_hGpu;
-    QString m_profile;
-    QStringList m_profiles;
     QString m_searchedText, m_chosenOne, m_filterApp, m_filterAppLabel;
     int m_page = 0, m_chosenRow = -1, m_measured = 0, m_latestNumber = 0;
     int m_basedOn[2];

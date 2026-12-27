@@ -31,13 +31,6 @@ void add(QList<double> &destination, double v)
 QString folder() { return QStandardPaths::writableLocation(QStandardPaths::StateLocation); }
 // Sortable columns in the core's order
 core::BasedOn sorting(int p) { return core::BasedOn(std::clamp(p, 0, 6)); }
-const QString ProfilesService = u"net.hadess.PowerProfiles"_s, ProfilesPath = u"/net/hadess/PowerProfiles"_s;
-QDBusPendingCall properties(const QString &method, const QVariantList &arguments)
-{
-    auto m = QDBusMessage::createMethodCall(ProfilesService, ProfilesPath, u"org.freedesktop.DBus.Properties"_s, method);
-    m.setArguments(arguments);
-    return QDBusConnection::systemBus().asyncCall(m);
-}
 }
 
 Jobs::Jobs(QObject *parent)
@@ -59,31 +52,8 @@ Jobs::Jobs(QObject *parent)
     connect(&m_clock, &QTimer::timeout, this, &Jobs::tick);
     m_watcher.setInterval(200);
     connect(&m_watcher, &QTimer::timeout, this, &Jobs::watchEnds);
-    QDBusConnection::systemBus().connect(ProfilesService, ProfilesPath, u"org.freedesktop.DBus.Properties"_s, u"PropertiesChanged"_s, this, SLOT(loadProfile()));
-    loadProfile();
 }
 
-void Jobs::loadProfile()
-{
-    auto *w = new QDBusPendingCallWatcher(properties(u"GetAll"_s, {ProfilesService}), this);
-    connect(w, &QDBusPendingCallWatcher::finished, this, [this, w] {
-        const QDBusPendingReply<QVariantMap> r = *w;
-        w->deleteLater();
-        const QVariantMap v = r.isError() ? QVariantMap() : r.value();
-        m_profile = v.value(u"ActiveProfile"_s).toString();
-        m_profiles.clear();
-        for (const auto &p : qdbus_cast<QList<QVariantMap>>(v.value(u"Profiles"_s)))
-            m_profiles << p.value(u"Profile"_s).toString();
-        Q_EMIT profileChanged();
-    });
-}
-
-void Jobs::setProfile(const QString &profile)
-{
-    // A refused change is shown by reading the real value again
-    auto *w = new QDBusPendingCallWatcher(properties(u"Set"_s, {ProfilesService, u"ActiveProfile"_s, QVariant::fromValue(QDBusVariant(profile))}), this);
-    connect(w, &QDBusPendingCallWatcher::finished, this, [this, w] { w->deleteLater(); loadProfile(); });
-}
 Jobs::~Jobs() { m_thread.waitForDone(); }
 
 void Jobs::track(QWindow *window)
