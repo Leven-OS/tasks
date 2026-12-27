@@ -224,6 +224,14 @@ Rectangle {
             // Plain-language details for the selected resource
             Group {
                 first: true
+                SelectionRow {
+                    visible: page.selected === "cpu" && Jobs.profiles.length > 1
+                    width: everything.width
+                    readonly property var titles: ({ "power-saver": qsTr("Save energy"), "balanced": qsTr("Balanced"), "performance": qsTr("Full power") })
+                    label: qsTr("Power mode"); picked: Jobs.profile
+                    entries: Jobs.profiles.map(p => ({ id: p, label: titles[p] ?? p }))
+                    onChosenCount: id => Jobs.setProfile(id)
+                }
                 DetailRow {
                     visible: page.selected === "cpu" && !!page.v.model
                     label: qsTr("Model"); value: page.v.model || ""
@@ -252,6 +260,10 @@ Rectangle {
                 DetailRow {
                     visible: page.selected === "mem" && (page.v.totalSwap || 0) > 0
                     label: qsTr("Swapped to disk"); value: qsTr("%1 of %2").arg(Jobs.extent(page.v.takenSwap || 0)).arg(Jobs.extent(page.v.totalSwap || 0))
+                }
+                DetailRow {
+                    visible: page.selected === "mem" && (page.v.compressedData || 0) > 1024 * 1024
+                    label: qsTr("Compressed in memory"); value: qsTr("%1 takes only %2").arg(Jobs.extent(page.v.compressedData || 0)).arg(Jobs.extent(page.v.compressedSize || 0))
                 }
                 DetailRow {
                     visible: page.selected === "mem"

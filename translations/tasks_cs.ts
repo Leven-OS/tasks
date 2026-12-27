@@ -487,5 +487,29 @@
       <source>Graphics memory</source>
       <translation>Grafická paměť</translation>
     </message>
-  </context>
+      <message>
+        <source>Save energy</source>
+        <translation>Šetřit energii</translation>
+    </message>
+    <message>
+        <source>Balanced</source>
+        <translation>Vyvážený</translation>
+    </message>
+    <message>
+        <source>Full power</source>
+        <translation>Plný výkon</translation>
+    </message>
+    <message>
+        <source>Power mode</source>
+        <translation>Režim napájení</translation>
+    </message>
+    <message>
+        <source>Compressed in memory</source>
+        <translation>Komprimováno v paměti</translation>
+    </message>
+    <message>
+        <source>%1 takes only %2</source>
+        <translation>%1 zabírá jen %2</translation>
+    </message>
+</context>
 </TS>
