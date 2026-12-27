@@ -34,6 +34,14 @@ pub fn kernels(text: &str) -> Vec<(u64, u64)> {
 pub fn detail(text: &str, key: &str) -> u64 {
     text.lines().find_map(|r| r.strip_prefix(key)?.strip_prefix(':')?.split_ascii_whitespace().next()?.parse::<u64>().ok()).unwrap_or(0) * 1024
 }
+pub fn compressed(sys: &Path) -> (u64, u64) {
+    let Ok(devices) = std::fs::read_dir(sys.join("block")) else { return (0, 0) };
+    devices.flatten().filter(|d| d.file_name().to_string_lossy().starts_with("zram")).fold((0, 0), |(data, size), d| {
+        let text = std::fs::read_to_string(d.path().join("mm_stat")).unwrap_or_default();
+        let mut c = text.split_ascii_whitespace().map(|c| c.parse::<u64>().unwrap_or(0));
+        (data + c.next().unwrap_or(0), size + c.nth(1).unwrap_or(0))
+    })
+}
 /// some avg10 from /proc/pressure
 pub fn pressure(text: &str) -> f64 {
     text.lines().find_map(|r| r.strip_prefix("some ")?.split_ascii_whitespace().find_map(|c| c.strip_prefix("avg10="))?.parse().ok()).unwrap_or(0.0)
@@ -88,6 +96,7 @@ impl Measurement {
         v.free_memory = detail(&m, "MemAvailable").min(v.total_memory);
         v.total_swap = detail(&m, "SwapTotal");
         v.free_swap = detail(&m, "SwapFree");
+        (v.compressed_data, v.compressed_size) = compressed(&self.sys);
 
         let d = self.text("diskstats");
         let mut drives = HashMap::new();

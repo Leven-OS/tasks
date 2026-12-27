@@ -66,6 +66,9 @@ pub(crate) mod most {
         free_memory: u64,
         total_swap: u64,
         free_swap: u64,
+        /// Bytes stored in zram and the memory they really take
+        compressed_data: u64,
+        compressed_size: u64,
         reading: f64,
         write: f64,
         disk: String,

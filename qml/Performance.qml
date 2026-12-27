@@ -135,7 +135,23 @@ Rectangle {
                     width: parent.width
                     Bar {
                         width: parent.width; text: page.current.title
+                        PushButton {
+                            id: modeButton
+                            visible: page.selected === "cpu" && PowerModes.choices.length > 0
+                            anchors { right: barValue.left; rightMargin: Tokens.space3; verticalCenter: parent.verticalCenter }
+                            width: modeName.x + modeName.width + modeArrow.width + Tokens.space3; height: Tokens.sizeControl
+                            backdrop: Tokens.button
+                            hintLabel: qsTr("Power mode") + ": " + modeName.text
+                            onTapped: {
+                                modeMenu.entries = PowerModes.choices.map(c => ({ text: c.title, icon: c.icon, isChecked: c.id === PowerModes.profile, action: () => PowerModes.choose(c.id) }))
+                                modeMenu.reveal(modeButton, modeButton.width - modeMenu.breadth, modeButton.height + Tokens.space1, "")
+                            }
+                            Character { x: Tokens.space2; anchors.verticalCenter: parent.verticalCenter; name: PowerModes.icon; extent: 20; tint: Tokens.accent }
+                            TextLabel { id: modeName; x: Tokens.space2 + 20 + Tokens.space2; anchors.verticalCenter: parent.verticalCenter; text: PowerModes.title }
+                            Character { id: modeArrow; anchors { right: parent.right; rightMargin: Tokens.space2; verticalCenter: parent.verticalCenter } name: "down"; extent: 16; tint: Tokens.text2 }
+                        }
                         TextLabel {
+                            id: barValue
                             anchors { right: parent.right; rightMargin: Tokens.space4; verticalCenter: parent.verticalCenter }
                             styleName: "headline"; font.weight: Tokens.weightText
                             color: page.current.warn ? Tokens.warning : Tokens.accent
@@ -254,6 +270,10 @@ Rectangle {
                     label: qsTr("Swapped to disk"); value: qsTr("%1 of %2").arg(Jobs.extent(page.v.takenSwap || 0)).arg(Jobs.extent(page.v.totalSwap || 0))
                 }
                 DetailRow {
+                    visible: page.selected === "mem" && (page.v.compressedData || 0) > 1024 * 1024
+                    label: qsTr("Compressed in memory"); value: qsTr("%1 takes only %2").arg(Jobs.extent(page.v.compressedData || 0)).arg(Jobs.extent(page.v.compressedSize || 0))
+                }
+                DetailRow {
                     visible: page.selected === "mem"
                     label: qsTr("Memory pressure"); value: page.memWarn ? qsTr("Elevated — close apps you do not need.") : qsTr("Low — the computer has enough memory.")
                 }
@@ -306,4 +326,5 @@ Rectangle {
         height: Math.max(32, page.height * scrolling.height / scrolling.contentHeight)
         y: (page.height - height) * scrolling.contentY / Math.max(1, scrolling.contentHeight - scrolling.height)
     }
+    PopupMenu { id: modeMenu; z: 10 }
 }

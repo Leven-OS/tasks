@@ -458,3 +458,14 @@ fn process_icons_and_pressure() {
     assert!(kwin.is_protected);
     assert!(kwin.icon.is_empty());
 }
+
+#[test]
+fn compressed_memory_adds_up_zram_devices() {
+    let s = World::fresh();
+    assert_eq!(performance::compressed(&s.0.join("sys")), (0, 0));
+    for (name, line) in [("zram0", "4096000 900000 1024000 0 1024000 0 0 0"), ("zram1", "1000 300 500 0 0 0 0 0")] {
+        std::fs::create_dir_all(s.0.join("sys/block").join(name)).unwrap();
+        std::fs::write(s.0.join("sys/block").join(name).join("mm_stat"), line).unwrap();
+    }
+    assert_eq!(performance::compressed(&s.0.join("sys")), (4097000, 1024500));
+}

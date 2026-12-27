@@ -89,6 +89,7 @@ Q_SIGNALS:
     void notResponding(int number, const QString &label);
     void terminated(int number, const QString &label);
     void unavailable(const QString &label);
+private Q_SLOTS:
 private:
     struct End { int number; rust::Box<core::Termination> u; QString label; bool reported; };
     void tick();

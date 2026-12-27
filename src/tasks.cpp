@@ -1,6 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Leven OS contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "tasks.h"
+#include <QDBusArgument>
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
+#include <QDBusVariant>
 #include <QLocale>
 #include <QLoggingCategory>
 #include <QStandardPaths>
@@ -47,6 +53,7 @@ Jobs::Jobs(QObject *parent)
     m_watcher.setInterval(200);
     connect(&m_watcher, &QTimer::timeout, this, &Jobs::watchEnds);
 }
+
 Jobs::~Jobs() { m_thread.waitForDone(); }
 
 void Jobs::track(QWindow *window)
@@ -103,6 +110,7 @@ void Jobs::take_over()
     m_performance = {{u"cpu"_s, v.cpu}, {u"kernels"_s, kernels}, {u"model"_s, text(v.model)}, {u"mhz"_s, int(v.mhz)},
         {u"totalMemory"_s, double(v.total_memory)}, {u"takenMemory"_s, double(v.total_memory - v.free_memory)},
         {u"totalSwap"_s, double(v.total_swap)}, {u"takenSwap"_s, double(v.total_swap - v.free_swap)},
+        {u"compressedData"_s, double(v.compressed_data)}, {u"compressedSize"_s, double(v.compressed_size)},
         {u"reading"_s, v.reading}, {u"write"_s, v.write}, {u"disk"_s, text(v.disk)}, {u"diskUtilization"_s, v.disk_utilization},
         {u"receiving"_s, v.receiving}, {u"sending"_s, v.sending}, {u"network"_s, text(v.network)},
         {u"gpu"_s, v.gpu}, {u"gpuMemory"_s, double(v.gpu_memory)}, {u"totalGpuMemory"_s, double(v.total_gpu_memory)},

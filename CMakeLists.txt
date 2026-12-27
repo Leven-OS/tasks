@@ -14,4 +14,4 @@ endif()
 apps(tasks TasksApp
     FILES src/main.cpp src/tasks.cpp src/tasks.h src/list.h
     QML qml/Main.qml qml/Sidebar.qml qml/Table.qml qml/Line.qml qml/Performance.qml qml/Graph.qml
-    LIBRARIES )
+    LIBRARIES services)

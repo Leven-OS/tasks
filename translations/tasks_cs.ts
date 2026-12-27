@@ -487,5 +487,17 @@
       <source>Graphics memory</source>
       <translation>Grafická paměť</translation>
     </message>
-  </context>
+    <message>
+        <source>Power mode</source>
+        <translation>Režim napájení</translation>
+    </message>
+    <message>
+        <source>Compressed in memory</source>
+        <translation>Komprimováno v paměti</translation>
+    </message>
+    <message>
+        <source>%1 takes only %2</source>
+        <translation>%1 zabírá jen %2</translation>
+    </message>
+</context>
 </TS>
