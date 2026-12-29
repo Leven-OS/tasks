@@ -499,5 +499,9 @@
         <source>%1 takes only %2</source>
         <translation>%1 zabírá jen %2</translation>
     </message>
+  <message><source>Compressed memory</source><translation>Komprimovaná paměť</translation></message>
+  <message><source>Fits more open apps into memory. Changing it needs the administrator's password.</source><translation>Do paměti se vejde víc otevřených aplikací. Ke změně je potřeba heslo správce.</translation></message>
+  <message><source>Too much is open to turn it off. Close some apps and try again.</source><translation>Je otevřeno příliš věcí, teď ji vypnout nejde. Zavřete některé aplikace a zkuste to znovu.</translation></message>
+  <message><source>The change didn't work. Try it again.</source><translation>Změna se nepovedla. Zkuste to znovu.</translation></message>
 </context>
 </TS>
