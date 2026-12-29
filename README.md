@@ -4,6 +4,8 @@ Task Manager for [Leven OS](https://github.com/Leven-OS), designed for ordinary 
 
 Licensed under **GPL-3.0-or-later**.
 
+![Tasks](docs/screenshot.png)
+
 ## Screenshots
 
 > **Note:** These previews are captured from the approved design prototype (`Leven-OS/docs#5`) and will be replaced with live Wayland captures after building in the test environment.
