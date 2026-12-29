@@ -273,6 +273,16 @@ Rectangle {
                     visible: page.selected === "mem" && (page.v.compressedData || 0) > 1024 * 1024
                     label: qsTr("Compressed in memory"); value: qsTr("%1 takes only %2").arg(Jobs.extent(page.v.compressedData || 0)).arg(Jobs.extent(page.v.compressedSize || 0))
                 }
+                SwitcherRow {
+                    visible: page.selected === "mem" && CompressedMemory.available
+                    width: parent.width; enabled: !CompressedMemory.busy
+                    label: qsTr("Compressed memory"); description: qsTr("Fits more open apps into memory. Changing it needs the administrator's password.")
+                    is_on: CompressedMemory.isOn; onChange: yes => CompressedMemory.set(yes)
+                }
+                Notice {
+                    text: page.selected !== "mem" || CompressedMemory.error === "" ? "" : CompressedMemory.error === "memory" ? qsTr("Too much is open to turn it off. Close some apps and try again.") : qsTr("The change didn't work. Try it again.")
+                    onClosed: CompressedMemory.closeError()
+                }
                 DetailRow {
                     visible: page.selected === "mem"
                     label: qsTr("Memory pressure"); value: page.memWarn ? qsTr("Elevated — close apps you do not need.") : qsTr("Low — the computer has enough memory.")
