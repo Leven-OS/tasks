@@ -1,3 +1,9 @@
+leven-tasks (26.12.7) resolute; urgency=medium
+
+  * LocalSend, Shelf setting and multi-screen fixes.
+
+ -- Leven OS contributors <authors@example.invalid>  Wed, 30 Dec 2026 00:00:00 +0100
+
 leven-tasks (26.12.6) resolute; urgency=medium
 
   * First release built from its own repository.
