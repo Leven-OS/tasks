@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Leven OS contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: build
+on:
+  push:
+    branches: [main]
+    tags: [v*]
+  pull_request:
+permissions:
+  contents: write
+jobs:
+  part:
+    uses: Leven-OS/.github/.github/workflows/part.yml@main

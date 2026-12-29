@@ -1,0 +1,29 @@
+#!/usr/bin/make -f
+# SPDX-FileCopyrightText: 2026 Leven OS contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# PARTS=<folder> builds against local platform and design, otherwise their pinned tags are fetched
+export CARGO_HOME ?= $(shell getent passwd $$(id -u) | cut -d: -f6)/.cargo
+export DEB_BUILD_MAINT_OPTIONS = optimize=-lto
+# Keep build machine paths out of the built programs
+export RUSTFLAGS = --remap-path-prefix=$(CARGO_HOME)=/cargo --remap-path-prefix=$(CURDIR)=/leven
+export DEB_CFLAGS_MAINT_APPEND = -g0 -ffile-prefix-map=$(CARGO_HOME)=/cargo
+export DEB_CXXFLAGS_MAINT_APPEND = -g0 -ffile-prefix-map=$(CARGO_HOME)=/cargo
+
+%:
+	dh $@ --buildsystem=cmake+ninja --builddirectory=build
+
+override_dh_auto_configure:
+	dh_auto_configure -- -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_C_FLAGS_RELWITHDEBINFO='-O2 -DNDEBUG' -DCMAKE_CXX_FLAGS_RELWITHDEBINFO='-O2 -DNDEBUG' -DKDE_INSTALL_USE_QT_SYS_PATHS=ON -DFETCHCONTENT_FULLY_DISCONNECTED=OFF $(if $(PARTS),-DPARTS=$(PARTS))
+
+# One package would be installed straight into it, the file list needs debian/tmp
+override_dh_auto_install:
+	dh_auto_install --destdir=debian/tmp
+
+override_dh_auto_test:
+
+override_dh_missing:
+	dh_missing --fail-missing
+
+override_dh_dwz:
+
+override_dh_strip_nondeterminism:

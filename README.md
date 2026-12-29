@@ -58,6 +58,15 @@ Licensed under **GPL-3.0-or-later**.
 - `qml/` — Qt 6 / QML UI built exclusively with shared components and tokens from [`Leven-OS/design`](https://github.com/Leven-OS/design).
 - `translations/` — English source strings with Czech translations (`tasks_cs.ts`).
 
+## Install
+Ubuntu 26.04. Download `leven-tasks` from [Releases](https://github.com/Leven-OS/tasks/releases) and `leven-design` from [design](https://github.com/Leven-OS/design/releases), then:
+
+```bash
+sudo apt install ./leven-design_*.deb ./leven-tasks_*.deb
+```
+
+Flatpak: no: a sandbox hides the processes it should show.
+
 ## Build and test
 
 ```bash
