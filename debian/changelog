@@ -1,3 +1,9 @@
+leven-tasks (26.12.9) resolute; urgency=medium
+
+  * Sharing, fingerprint, shortcut editor and more settings; Leven Connect.
+
+ -- Leven OS contributors <authors@example.invalid>  Wed, 30 Dec 2026 12:00:00 +0100
+
 leven-tasks (26.12.8) resolute; urgency=medium
 
   * Window behaviour, clock format, night light warmth and more settings.
